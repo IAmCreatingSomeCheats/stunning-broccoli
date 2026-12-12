@@ -76,33 +76,34 @@ Recipients.Search.FocusLost:Connect(function(p10) -- Line: 85
     end;
 end);
 local u11 = false;
-local u12 = false;
-local u13 = 0;
 
-local function addPlayer(u14) -- Line: 46
+local function addPlayer(u12) -- Line: 46
     -- upvalues: LocalPlayer (copy), u2 (copy), Recipients (copy), selectRecipient (copy)
-    if u14 == LocalPlayer or u2[u14.UserId] then
+    if u12 == LocalPlayer or u2[u12.UserId] then
         return;
     end;
 
-    local v15 = Recipients.RecipientTemplate:Clone();
-    v15.Name = tostring(u14.UserId);
-    v15.Visible = true;
-    v15.DisplayName.Text = u14.DisplayName;
-    v15.Username.Text = "@" .. u14.Name;
-    v15.Portrait.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(u14.UserId) .. "&w=150&h=150";
-    v15.Parent = Recipients.List;
-    u2[u14.UserId] = v15;
-    v15.Activated:Connect(function() -- Line: 58
-        -- upvalues: selectRecipient (ref), u14 (copy)
+    local v13 = Recipients.RecipientTemplate:Clone();
+    v13.Name = tostring(u12.UserId);
+    v13.Visible = true;
+    v13.DisplayName.Text = u12.DisplayName;
+    v13.Username.Text = "@" .. u12.Name;
+    v13.Portrait.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(u12.UserId) .. "&w=150&h=150";
+    v13.Parent = Recipients.List;
+    u2[u12.UserId] = v13;
+    v13.Activated:Connect(function() -- Line: 58
+        -- upvalues: selectRecipient (ref), u12 (copy)
         selectRecipient({
-            UserId = u14.UserId,
-            Username = u14.Name,
-            DisplayName = u14.DisplayName
+            UserId = u12.UserId,
+            Username = u12.Name,
+            DisplayName = u12.DisplayName
         });
     end);
     Recipients.Empty.Visible = false;
 end;
+
+local u14 = false;
+local u15 = 0;
 
 local function updateTotal(p16) -- Line: 29
     -- upvalues: LocalPlayer (copy), Panel (copy)
@@ -118,8 +119,8 @@ for _, v in { 10, 50, 100, 500 } do
 end;
 
 Send.Donate.Activated:Connect(function() -- Line: 97
-    -- upvalues: u12 (ref), u13 (ref), u1 (ref), NotificationSystem (copy), Send (copy), PlayerDonationRemotes (copy)
-    if u12 or os.clock() < u13 then
+    -- upvalues: u14 (ref), u15 (ref), u1 (ref), NotificationSystem (copy), Send (copy), PlayerDonationRemotes (copy)
+    if u14 or os.clock() < u15 then
         return;
     end;
 
@@ -137,16 +138,16 @@ Send.Donate.Activated:Connect(function() -- Line: 97
         return;
     end;
 
-    u12 = true;
-    u13 = os.clock() + 5;
+    u14 = true;
+    u15 = os.clock() + 5;
     Send.Donate.Text = "OPENING...";
     PlayerDonationRemotes.Request:FireServer(u1.UserId, v18);
 end);
 PlayerDonationRemotes.Status.OnClientEvent:Connect(function(p19, p20) -- Line: 116
-    -- upvalues: NotificationSystem (copy), u12 (ref), LocalPlayer (copy), Panel (copy), Send (copy)
+    -- upvalues: NotificationSystem (copy), u14 (ref), LocalPlayer (copy), Panel (copy), Send (copy)
     if p19 == "Error" then
         NotificationSystem:SendNotification(p20, 5);
-        u12 = false;
+        u14 = false;
     elseif p19 == "Pending" then
         NotificationSystem:SendNotification(p20, 5);
     elseif p19 == "Success" then
@@ -157,10 +158,10 @@ PlayerDonationRemotes.Status.OnClientEvent:Connect(function(p19, p20) -- Line: 1
         local v22 = p20 or LocalPlayer:GetAttribute("PlayerRobuxDonated") or 0;
         Panel.Total.Text = "Your total donated: <font color=\"#9FFFAB\">" .. tostring(v22) .. " " .. utf8.char(57346) .. "</font>";
     elseif p19 == "PromptFinished" then
-        u12 = false;
+        u14 = false;
     end;
 
-    if not u12 then
+    if not u14 then
         Send.Donate.Text = utf8.char(57346) .. " DONATE";
     end;
 end);

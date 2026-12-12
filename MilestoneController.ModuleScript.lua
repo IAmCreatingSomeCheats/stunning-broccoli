@@ -76,9 +76,9 @@ function v1.Start() -- Line: 52
     local u8 = false;
     local u9 = 0;
     local u10 = nil;
-    local u11 = 0;
+    local u11 = false;
     local u12 = false;
-    local u13 = false;
+    local u13 = 0;
     local u14 = 0;
     local u15 = nil;
     local u16 = nil;
@@ -128,8 +128,8 @@ function v1.Start() -- Line: 52
     end;
 
     local function render() -- Line: 105
-        -- upvalues: u10 (ref), PlayerGui (copy), Progress (copy), GuiService (ref), PanelManager (ref), MilestoneConfig (ref), u6 (copy), u14 (ref), u12 (ref), u8 (ref), u7 (copy), u13 (ref), DoubleTime (copy)
-        local v24 = u10;
+        -- upvalues: u15 (ref), PlayerGui (copy), Progress (copy), GuiService (ref), PanelManager (ref), MilestoneConfig (ref), u6 (copy), u14 (ref), u11 (ref), u8 (ref), u7 (copy), u12 (ref), DoubleTime (copy)
+        local v24 = u15;
         local v25 = PlayerGui:GetAttribute("JoinRewardPanelsReady") == true;
 
         if v24 == nil then
@@ -213,7 +213,7 @@ function v1.Start() -- Line: 52
             end;
 
             Label.Text = v35;
-            v26.Bottom.ActionSlot.Action.Active = not (v34 or u12) and not u8;
+            v26.Bottom.ActionSlot.Action.Active = not (v34 or u11) and not u8;
             v26.Bottom.ActionSlot.Action.Selectable = not v34;
             v26.Bottom.ActionSlot.Action.Outline.Color = v34 and Color3.fromRGB(67, 67, 67) or Color3.fromRGB(13, 62, 0);
             v26.Bottom.ActionSlot.Action.Inset.Color = v34 and Color3.fromRGB(221, 221, 221) or Color3.fromRGB(220, 255, 124);
@@ -272,8 +272,8 @@ function v1.Start() -- Line: 52
         local v48 = v24.LuckExpiresAt - (v24.ServerTime + os.clock() - u14);
         Label.Text = v48 > 0 and "Active • " .. math.ceil(v48 / 3600) .. "h left" or "Lasts 24 hours";
         local Group = u7.Group;
-        Group.Status.Visible = u13;
-        Group.Gradient.Color = u13 and ColorSequence.new(Color3.fromRGB(205, 255, 223), Color3.fromRGB(128, 236, 175)) or ColorSequence.new(Color3.fromRGB(244, 253, 255), Color3.fromRGB(196, 242, 252));
+        Group.Status.Visible = u12;
+        Group.Gradient.Color = u12 and ColorSequence.new(Color3.fromRGB(205, 255, 223), Color3.fromRGB(128, 236, 175)) or ColorSequence.new(Color3.fromRGB(244, 253, 255), Color3.fromRGB(196, 242, 252));
         local Visible = Progress.Visible;
 
         if Visible then
@@ -300,17 +300,17 @@ function v1.Start() -- Line: 52
         end;
 
         DoubleTime.Visible = Visible;
-        DoubleTime.Active = Progress.Active and not (u12 or u8) and not v24.TimeBoostPending;
+        DoubleTime.Active = Progress.Active and not (u11 or u8) and not v24.TimeBoostPending;
         DoubleTime.Selectable = DoubleTime.Active;
-        u6.Requirements.Continue.Active = not u12 and not u8;
-        u6.Warning.Proceed.Active = not u12 and not u8;
-        u6.Warning.Cancel.Active = not u12 and not u8;
+        u6.Requirements.Continue.Active = not u11 and not u8;
+        u6.Warning.Proceed.Active = not u11 and not u8;
+        u6.Warning.Cancel.Active = not u11 and not u8;
     end;
 
     local function request(u52: string, u53: string?, p54: boolean?) -- Line: 166
-        -- upvalues: u12 (ref), u8 (ref), u9 (ref), render (copy), MilestoneConfig (ref), MilestoneRequest (ref), u11 (ref), u10 (ref), u14 (ref), u13 (ref), u3 (ref), NotificationSystem (ref)
+        -- upvalues: u11 (ref), u8 (ref), u13 (ref), render (copy), MilestoneConfig (ref), MilestoneRequest (ref), u9 (ref), u15 (ref), u14 (ref), u12 (ref), u3 (ref), NotificationSystem (ref)
         if p54 then
-            if u12 or (u8 or os.clock() < u9) then
+            if u11 or (u8 or os.clock() < u13) then
                 return nil;
             end;
         else
@@ -321,35 +321,35 @@ function v1.Start() -- Line: 52
             u8 = true;
             render();
 
-            while u12 do
+            while u11 do
                 task.wait(0.05);
             end;
 
-            if os.clock() < u9 then
-                task.wait(u9 - os.clock());
+            if os.clock() < u13 then
+                task.wait(u13 - os.clock());
             end;
 
             u8 = false;
         end;
 
-        u12 = true;
-        u9 = os.clock() + MilestoneConfig.ActionCooldown;
+        u11 = true;
+        u13 = os.clock() + MilestoneConfig.ActionCooldown;
         render();
         local success, result = pcall(function() -- Line: 182
             -- upvalues: MilestoneRequest (ref), u52 (copy), u53 (copy)
             return MilestoneRequest:InvokeServer(u52, u53);
         end);
-        u12 = false;
-        u11 = os.clock() + MilestoneConfig.StateRefreshSeconds;
+        u11 = false;
+        u9 = os.clock() + MilestoneConfig.StateRefreshSeconds;
 
         if success and type(result) == "table" then
-            if type(result.State) == "table" and (not u10 or result.State.Revision >= u10.Revision) then
-                u10 = result.State;
+            if type(result.State) == "table" and (not u15 or result.State.Revision >= u15.Revision) then
+                u15 = result.State;
                 u14 = os.clock();
             end;
 
             if type(result.Group) == "boolean" then
-                u13 = result.Group;
+                u12 = result.Group;
             end;
 
             if not (p54 or (result.Success == true or result.Reason == "ConfirmSwitch")) then
@@ -369,9 +369,9 @@ function v1.Start() -- Line: 52
     end;
 
     local function openRequirements(p55: string) -- Line: 202
-        -- upvalues: u15 (ref), u13 (ref), u6 (copy), MilestoneConfig (ref), render (copy), ProceedToReward (copy), PanelManager (ref)
-        u15 = p55;
-        u13 = false;
+        -- upvalues: u10 (ref), u12 (ref), u6 (copy), MilestoneConfig (ref), render (copy), ProceedToReward (copy), PanelManager (ref)
+        u10 = p55;
+        u12 = false;
         u6.Requirements.Reward.Thumbnail.Image = MilestoneConfig.Rewards[p55].Image;
         u6.Requirements.Reward.ItemName.Text = MilestoneConfig.Rewards[p55].Name;
         render();
@@ -384,10 +384,10 @@ function v1.Start() -- Line: 52
 
     for _, v in MilestoneConfig.Order do
         u6.Picker.Cards[v].Bottom.ActionSlot.Action.Activated:Connect(function() -- Line: 212
-            -- upvalues: u10 (ref), v (copy), u12 (ref), MilestoneConfig (ref), u14 (ref), u15 (ref), u13 (ref), u6 (copy), render (copy), ProceedToReward (copy), PanelManager (ref), request (copy), u16 (ref), SwitchWarning (copy), NotificationSystem (ref)
-            local v57 = u10;
+            -- upvalues: u15 (ref), v (copy), u11 (ref), MilestoneConfig (ref), u14 (ref), u10 (ref), u12 (ref), u6 (copy), render (copy), ProceedToReward (copy), PanelManager (ref), request (copy), u16 (ref), SwitchWarning (copy), NotificationSystem (ref)
+            local v57 = u15;
 
-            if not v57 or (v57.Claimed[v] or u12) then
+            if not v57 or (v57.Claimed[v] or u11) then
                 return;
             end;
 
@@ -423,8 +423,8 @@ function v1.Start() -- Line: 52
 
             if MilestoneConfig.Rewards[v].PlaySeconds <= v61 then
                 local v63 = v;
-                u15 = v63;
-                u13 = false;
+                u10 = v63;
+                u12 = false;
                 u6.Requirements.Reward.Thumbnail.Image = MilestoneConfig.Rewards[v63].Image;
                 u6.Requirements.Reward.ItemName.Text = MilestoneConfig.Rewards[v63].Name;
                 render();
@@ -484,16 +484,16 @@ function v1.Start() -- Line: 52
     end;
 
     u6.Requirements.Continue.Activated:Connect(function() -- Line: 249
-        -- upvalues: u15 (ref), request (copy), MilestoneConfig (ref), NotificationSystem (ref), SelectMilestone (copy), PanelManager (ref)
-        if not u15 then
+        -- upvalues: u10 (ref), request (copy), MilestoneConfig (ref), NotificationSystem (ref), SelectMilestone (copy), PanelManager (ref)
+        if not u10 then
             return;
         end;
 
-        local v68 = request("Claim", u15);
+        local v68 = request("Claim", u10);
 
         if v68 and v68.Success then
-            NotificationSystem:SendNotification(MilestoneConfig.Rewards[u15].Name .. " claimed!", 4);
-            u15 = nil;
+            NotificationSystem:SendNotification(MilestoneConfig.Rewards[u10].Name .. " claimed!", 4);
+            u10 = nil;
             local v69 = SelectMilestone;
 
             if not PanelManager:IsPanelOpen(v69) then
@@ -522,27 +522,27 @@ function v1.Start() -- Line: 52
         pcall(GuiService.InspectPlayerFromUserId, GuiService, MilestoneConfig.RequiredFollowUserId);
     end);
     DoubleTime.Activated:Connect(function() -- Line: 273
-        -- upvalues: u10 (ref), request (copy)
-        local v70 = u10;
+        -- upvalues: u15 (ref), request (copy)
+        local v70 = u15;
 
         if v70 and v70.Selected ~= "" then
             request("TimeBoost", v70.Selected);
         end;
     end);
     MilestoneChanged.OnClientEvent:Connect(function(p71) -- Line: 277
-        -- upvalues: u10 (ref), u14 (ref), render (copy)
-        if type(p71) ~= "table" or u10 and p71.Revision < u10.Revision then
+        -- upvalues: u15 (ref), u14 (ref), render (copy)
+        if type(p71) ~= "table" or u15 and p71.Revision < u15.Revision then
             return;
         end;
 
-        u10 = p71;
+        u15 = p71;
         u14 = os.clock();
         render();
     end);
     MarketplaceService.PromptProductPurchaseFinished:Connect(function(p72: number, p73: number) -- Line: 283
-        -- upvalues: LocalPlayer (copy), MilestoneConfig (ref), u11 (ref)
+        -- upvalues: LocalPlayer (copy), MilestoneConfig (ref), u9 (ref)
         if p72 == LocalPlayer.UserId and p73 == MilestoneConfig.TimeBoostProductId then
-            u11 = 0;
+            u9 = 0;
         end;
     end);
     Progress.Activated:Connect(function() -- Line: 286
@@ -557,9 +557,9 @@ function v1.Start() -- Line: 52
     end);
     PanelManager.PanelStateChanged:Connect(render);
     GuiService.MenuOpened:Connect(function() -- Line: 290
-        -- upvalues: render (copy), u10 (ref), MilestoneConfig (ref), u14 (ref), LeaveWarning (copy), PanelManager (ref)
+        -- upvalues: render (copy), u15 (ref), MilestoneConfig (ref), u14 (ref), LeaveWarning (copy), PanelManager (ref)
         render();
-        local v75 = u10;
+        local v75 = u15;
         local v76;
 
         if v75 then
@@ -594,7 +594,7 @@ function v1.Start() -- Line: 52
     GuiService.MenuClosed:Connect(render);
     local u81 = 0;
     RunService.Heartbeat:Connect(function(p82: number) -- Line: 300
-        -- upvalues: u81 (ref), render (copy), u10 (ref), u17 (ref), PlayerGui (copy), PanelManager (ref), GuiService (ref), SelectMilestone (copy)
+        -- upvalues: u81 (ref), render (copy), u15 (ref), u17 (ref), PlayerGui (copy), PanelManager (ref), GuiService (ref), SelectMilestone (copy)
         u81 = u81 + p82;
 
         if u81 < 0.25 then
@@ -603,7 +603,7 @@ function v1.Start() -- Line: 52
 
         u81 = u81 % 0.25;
         render();
-        local v83 = u10;
+        local v83 = u15;
 
         if v83 and not (u17 or (PlayerGui:GetAttribute("JoinRewardPanelsReady") ~= true or (PanelManager.isOnePanelOpen or (GuiService.MenuIsOpen or PlayerGui:GetAttribute("UltraRollAnimating") == true)))) then
             u17 = true;
@@ -621,7 +621,7 @@ function v1.Start() -- Line: 52
     end);
 
     while Milestones.Parent do
-        if u11 <= os.clock() and not u12 then
+        if u9 <= os.clock() and not u11 then
             request("State", nil, true);
         end;
 

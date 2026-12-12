@@ -1,257 +1,230 @@
 -- Decompiled with Potassium's decompiler.
 
+local GamepadService = game:GetService("GamepadService");
 local UserInputService = game:GetService("UserInputService");
-local ContextActionService = game:GetService("ContextActionService");
-local CommonUtils = script.Parent.Parent:WaitForChild("CommonUtils");
-local UserFlag = require(CommonUtils:WaitForChild("FlagUtil")).getUserFlag("UserPlayerScriptsSupportTVRemoteKeycodes");
-local None = Enum.UserInputType.None;
-local BaseCharacterController = require(script.Parent:WaitForChild("BaseCharacterController"));
-local u1 = setmetatable({}, BaseCharacterController);
-u1.__index = u1;
+local GuiService = game:GetService("GuiService");
+local DPadUp = Enum.KeyCode.DPadUp;
+local Gamepad = Enum.PreferredInput.Gamepad;
+local u1 = {};
+local u2 = nil;
 
-function u1.new(p2) -- Line: 26
-    -- upvalues: BaseCharacterController (copy), u1 (copy), None (copy)
-    local v3 = BaseCharacterController.new();
-    local v4 = setmetatable(v3, u1);
-    v4.CONTROL_ACTION_PRIORITY = p2;
-    v4.forwardValue = 0;
-    v4.backwardValue = 0;
-    v4.leftValue = 0;
-    v4.rightValue = 0;
-    v4.thumbstickVector = Vector3.new(0, 0, 0);
-    v4.activeGamepad = None;
-    v4.gamepadConnectedConn = nil;
-    v4.gamepadDisconnectedConn = nil;
+function u1.start(p3) -- Line: 26
+    -- upvalues: u2 (ref), DPadUp (copy), GuiService (copy), UserInputService (copy), Gamepad (copy), u1 (copy), GamepadService (copy)
+    u2 = p3;
+    local v4;
 
-    return v4;
-end;
-
-function u1.Enable(p5: table, p6: boolean) -- Line: 43
-    -- upvalues: None (copy)
-    if p6 == p5.enabled then
-        return true;
-    end;
-
-    p5.forwardValue = 0;
-    p5.backwardValue = 0;
-    p5.leftValue = 0;
-    p5.rightValue = 0;
-    p5.thumbstickVector = Vector3.new(0, 0, 0);
-    p5.moveVector = Vector3.new(0, 0, 0);
-    p5.isJumping = false;
-
-    if p6 then
-        p5.activeGamepad = p5:GetHighestPriorityGamepad();
-
-        if p5.activeGamepad == None then
-            return false;
-        end;
-
-        p5:BindContextActions();
-        p5:ConnectGamepadConnectionListeners();
+    if u2.highlightKey == nil then
+        v4 = DPadUp;
     else
-        p5:UnbindContextActions();
-        p5:DisconnectGamepadConnectionListeners();
-        p5.activeGamepad = None;
+        v4 = u2.highlightKey;
     end;
 
-    p5.enabled = p6;
+    u2.highlightKey = v4;
+    u2.highlightIcon = false;
+    task.delay(1, function() -- Line: 35
+        -- upvalues: u2 (ref), GuiService (ref), DPadUp (ref), UserInputService (ref), Gamepad (ref), u1 (ref), GamepadService (ref)
+        local iconsDictionary = u2.iconsDictionary;
 
-    return true;
-end;
+        local function getIconFromSelectedObject() -- Line: 38
+            -- upvalues: GuiService (ref), iconsDictionary (copy)
+            local SelectedObject = GuiService.SelectedObject;
 
-function u1.GetHighestPriorityGamepad(p7) -- Line: 80
-    -- upvalues: UserInputService (copy), None (copy)
-    local ConnectedGamepads = UserInputService:GetConnectedGamepads();
-    local v8 = None;
-
-    for _, v in pairs(ConnectedGamepads) do
-        if v.Value < v8.Value then
-            v8 = v;
-        end;
-    end;
-
-    return v8;
-end;
-
-function u1.UpdateMovement(p9) -- Line: 91
-    p9.moveVector = p9.thumbstickVector + Vector3.new(0, 0, p9.forwardValue + p9.backwardValue);
-end;
-
-function u1.BindContextActions(u10) -- Line: 95
-    -- upvalues: None (copy), UserFlag (copy), ContextActionService (copy)
-    if u10.activeGamepad == None then
-        return false;
-    end;
-
-    local function v14(p11, p12, p13) -- Line: 102
-        -- upvalues: u10 (copy)
-        u10.isJumping = p12 == Enum.UserInputState.Begin;
-
-        return Enum.ContextActionResult.Sink;
-    end;
-
-    local function v18(p15, p16, p17) -- Line: 107
-        -- upvalues: UserFlag (ref), u10 (copy)
-        if p16 == Enum.UserInputState.Cancel then
-            if UserFlag then
-                u10.thumbstickVector = Vector3.new(0, 0, 0);
-                u10:UpdateMovement();
-            else
-                u10.moveVector = Vector3.new(0, 0, 0);
+            if SelectedObject then
+                SelectedObject = SelectedObject:GetAttribute("CorrespondingIconUID");
             end;
 
-            return Enum.ContextActionResult.Sink;
+            if SelectedObject then
+                SelectedObject = iconsDictionary[SelectedObject];
+            end;
+
+            return SelectedObject;
         end;
 
-        if u10.activeGamepad ~= p17.UserInputType then
-            return Enum.ContextActionResult.Pass;
-        end;
+        local u5 = nil;
+        local u6 = DPadUp ~= u2.highlightKey;
+        local u7 = DPadUp ~= u2.highlightKey;
+        local Selection = require(script.Parent.Parent.Elements.Selection);
 
-        if p17.KeyCode == Enum.KeyCode.Thumbstick1 then
-            if UserFlag then
-                if p17.Position.magnitude > 0.2 then
-                    u10.thumbstickVector = Vector3.new(p17.Position.X, 0, -p17.Position.Y);
+        local function updateSelectedObject() -- Line: 50
+            -- upvalues: GuiService (ref), iconsDictionary (copy), UserInputService (ref), Gamepad (ref), Selection (copy), u2 (ref), u5 (ref), u7 (ref), u6 (ref), u1 (ref)
+            local SelectedObject = GuiService.SelectedObject;
+
+            if SelectedObject then
+                SelectedObject = SelectedObject:GetAttribute("CorrespondingIconUID");
+            end;
+
+            if SelectedObject then
+                SelectedObject = iconsDictionary[SelectedObject];
+            end;
+
+            local v8 = UserInputService.PreferredInput == Gamepad;
+
+            if not SelectedObject then
+                local v9;
+
+                if v8 and not u6 then
+                    v9 = u2.highlightKey;
                 else
-                    u10.thumbstickVector = Vector3.new(0, 0, 0);
+                    v9 = nil;
                 end;
 
-                u10:UpdateMovement();
-            elseif p17.Position.magnitude > 0.2 then
-                u10.moveVector = Vector3.new(p17.Position.X, 0, -p17.Position.Y);
-            else
-                u10.moveVector = Vector3.new(0, 0, 0);
+                if not u5 then
+                    u5 = u1.getIconToHighlight();
+                end;
+
+                if v9 == u2.highlightKey then
+                    u6 = true;
+                end;
+
+                if u5 then
+                    u5:setIndicator(v9);
+                end;
+
+                return;
             end;
 
-            return Enum.ContextActionResult.Sink;
+            if v8 then
+                local Instance = SelectedObject:getInstance("ClickRegion");
+                local selection = SelectedObject.selection;
+
+                if not selection then
+                    selection = SelectedObject.janitor:add(Selection(u2));
+                    selection:SetAttribute("IgnoreVisibilityUpdater", true);
+                    selection.Parent = SelectedObject.widget;
+                    SelectedObject.selection = selection;
+                    SelectedObject:refreshAppearance(selection);
+                end;
+
+                Instance.SelectionImageObject = selection.Selection;
+            end;
+
+            if u5 and u5 ~= SelectedObject then
+                u5:setIndicator();
+            end;
+
+            local v10;
+
+            if v8 and not (u7 or SelectedObject.parentIconUID) then
+                v10 = Enum.KeyCode.ButtonB;
+            else
+                v10 = nil;
+            end;
+
+            u5 = SelectedObject;
+            u2.lastHighlightedIcon = SelectedObject;
+            SelectedObject:setIndicator(v10);
+        end;
+
+        GuiService:GetPropertyChangedSignal("SelectedObject"):Connect(updateSelectedObject);
+
+        local function preferredInputChanged() -- Line: 93
+            -- upvalues: UserInputService (ref), Gamepad (ref), u6 (ref), u7 (ref), updateSelectedObject (copy)
+            if UserInputService.PreferredInput ~= Gamepad then
+                u6 = false;
+                u7 = false;
+            end;
+
+            updateSelectedObject();
+        end;
+
+        UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(preferredInputChanged);
+
+        if UserInputService.PreferredInput ~= Gamepad then
+            u6 = false;
+            u7 = false;
+        end;
+
+        updateSelectedObject();
+        UserInputService.InputBegan:Connect(function(p11, p12) -- Line: 109
+            -- upvalues: GuiService (ref), iconsDictionary (copy), u2 (ref), u1 (ref), GamepadService (ref)
+            if p11.UserInputType ~= Enum.UserInputType.MouseButton1 then
+                if p11.KeyCode ~= u2.highlightKey then
+                    return;
+                end;
+
+                local IconToHighlight = u1.getIconToHighlight();
+
+                if IconToHighlight then
+                    if GamepadService.GamepadCursorEnabled then
+                        task.wait(0.2);
+                        GamepadService:DisableGamepadCursor();
+                    end;
+
+                    GuiService.SelectedObject = IconToHighlight:getInstance("ClickRegion");
+                end;
+
+                return;
+            end;
+
+            local SelectedObject = GuiService.SelectedObject;
+
+            if SelectedObject then
+                SelectedObject = SelectedObject:GetAttribute("CorrespondingIconUID");
+            end;
+
+            if SelectedObject then
+                SelectedObject = iconsDictionary[SelectedObject];
+            end;
+
+            if SelectedObject then
+                GuiService.SelectedObject = nil;
+            end;
+        end);
+    end);
+end;
+
+function u1.getIconToHighlight() -- Line: 136
+    -- upvalues: u2 (ref)
+    local iconsDictionary = u2.iconsDictionary;
+    local v13 = u2.highlightIcon or u2.lastHighlightedIcon;
+
+    if not v13 then
+        local v14 = nil;
+
+        for _, v in pairs(iconsDictionary) do
+            if not (v.parentIconUID or v14 and v.widget.AbsolutePosition.X >= v14) then
+                v14 = v.widget.AbsolutePosition.X;
+                v13 = v;
+            end;
         end;
     end;
 
-    local function v23(p19, p20, p21) -- Line: 141
-        -- upvalues: u10 (copy)
-        if p20 == Enum.UserInputState.Cancel then
-            u10.forwardValue = 0;
-            u10.backwardValue = 0;
-            u10:UpdateMovement();
-
-            return Enum.ContextActionResult.Sink;
-        end;
-
-        local v22 = p21.Position.magnitude <= 0.2 and 0 or p21.Position.Z;
-
-        if p21.KeyCode == Enum.KeyCode.ButtonUp then
-            u10.forwardValue = -v22;
-        elseif p21.KeyCode == Enum.KeyCode.ButtonDown then
-            u10.backwardValue = v22;
-        end;
-
-        u10:UpdateMovement();
-
-        return Enum.ContextActionResult.Sink;
-    end;
-
-    ContextActionService:BindActivate(u10.activeGamepad, Enum.KeyCode.ButtonR2);
-
-    if UserFlag then
-        ContextActionService:BindActionAtPriority("jumpAction", v14, false, u10.CONTROL_ACTION_PRIORITY, Enum.KeyCode.ButtonA, Enum.KeyCode.ButtonCenter);
-        ContextActionService:BindActionAtPriority("moveDirectionalButton", v23, false, u10.CONTROL_ACTION_PRIORITY, Enum.KeyCode.ButtonUp, Enum.KeyCode.ButtonDown);
-    else
-        ContextActionService:BindActionAtPriority("jumpAction", v14, false, u10.CONTROL_ACTION_PRIORITY, Enum.KeyCode.ButtonA);
-    end;
-
-    ContextActionService:BindActionAtPriority("moveThumbstick", v18, false, u10.CONTROL_ACTION_PRIORITY, Enum.KeyCode.Thumbstick1);
-
-    return true;
+    return v13;
 end;
 
-function u1.UnbindContextActions(p24) -- Line: 180
-    -- upvalues: None (copy), ContextActionService (copy), UserFlag (copy)
-    if p24.activeGamepad ~= None then
-        ContextActionService:UnbindActivate(p24.activeGamepad, Enum.KeyCode.ButtonR2);
-    end;
+function u1.registerButton(u15) -- Line: 158
+    -- upvalues: UserInputService (copy), GamepadService (copy), GuiService (copy)
+    local u16 = false;
+    u15.InputBegan:Connect(function(p17) -- Line: 164
+        -- upvalues: u16 (ref)
+        u16 = true;
+        task.wait();
+        task.wait();
+        u16 = false;
+    end);
+    local u20 = UserInputService.InputBegan:Connect(function(p18) -- Line: 173
+        -- upvalues: u16 (ref), GamepadService (ref), GuiService (ref), u15 (copy)
+        task.wait();
 
-    if UserFlag then
-        ContextActionService:UnbindAction("moveDirectionalButton");
-    end;
-
-    ContextActionService:UnbindAction("moveThumbstick");
-    ContextActionService:UnbindAction("jumpAction");
-end;
-
-function u1.OnNewGamepadConnected(p25) -- Line: 191
-    -- upvalues: None (copy)
-    local HighestPriorityGamepad = p25:GetHighestPriorityGamepad();
-
-    if HighestPriorityGamepad == p25.activeGamepad then
-        return;
-    end;
-
-    if HighestPriorityGamepad == None then
-        warn("Gamepad:OnNewGamepadConnected found no connected gamepads");
-        p25:UnbindContextActions();
-
-        return;
-    end;
-
-    if p25.activeGamepad ~= None then
-        p25:UnbindContextActions();
-    end;
-
-    p25.activeGamepad = HighestPriorityGamepad;
-    p25:BindContextActions();
-end;
-
-function u1.OnCurrentGamepadDisconnected(p26) -- Line: 218
-    -- upvalues: None (copy), ContextActionService (copy)
-    if p26.activeGamepad ~= None then
-        ContextActionService:UnbindActivate(p26.activeGamepad, Enum.KeyCode.ButtonR2);
-    end;
-
-    local HighestPriorityGamepad = p26:GetHighestPriorityGamepad();
-
-    if p26.activeGamepad == None or HighestPriorityGamepad ~= p26.activeGamepad then
-        if HighestPriorityGamepad == None then
-            p26:UnbindContextActions();
-            p26.activeGamepad = None;
+        if p18.KeyCode == Enum.KeyCode.ButtonA and u16 then
+            task.wait(0.2);
+            GamepadService:DisableGamepadCursor();
+            GuiService.SelectedObject = u15;
 
             return;
         end;
 
-        p26.activeGamepad = HighestPriorityGamepad;
-        ContextActionService:BindActivate(p26.activeGamepad, Enum.KeyCode.ButtonR2);
+        local v19 = GuiService.SelectedObject == u15;
+        local Name = p18.KeyCode.Name;
 
-        return;
-    end;
-
-    warn("Gamepad:OnCurrentGamepadDisconnected found the supposedly disconnected gamepad in connectedGamepads.");
-    p26:UnbindContextActions();
-    p26.activeGamepad = None;
-end;
-
-function u1.ConnectGamepadConnectionListeners(u27) -- Line: 243
-    -- upvalues: UserInputService (copy)
-    u27.gamepadConnectedConn = UserInputService.GamepadConnected:Connect(function(p28) -- Line: 244
-        -- upvalues: u27 (copy)
-        u27:OnNewGamepadConnected();
-    end);
-    u27.gamepadDisconnectedConn = UserInputService.GamepadDisconnected:Connect(function(p29) -- Line: 248
-        -- upvalues: u27 (copy)
-        if u27.activeGamepad == p29 then
-            u27:OnCurrentGamepadDisconnected();
+        if table.find({ "ButtonB", "ButtonSelect" }, Name) and (v19 and (Name ~= "ButtonSelect" or GamepadService.GamepadCursorEnabled)) then
+            GuiService.SelectedObject = nil;
         end;
     end);
-end;
-
-function u1.DisconnectGamepadConnectionListeners(p30) -- Line: 255
-    if p30.gamepadConnectedConn then
-        p30.gamepadConnectedConn:Disconnect();
-        p30.gamepadConnectedConn = nil;
-    end;
-
-    if p30.gamepadDisconnectedConn then
-        p30.gamepadDisconnectedConn:Disconnect();
-        p30.gamepadDisconnectedConn = nil;
-    end;
+    u15.Destroying:Once(function() -- Line: 194
+        -- upvalues: u20 (copy)
+        u20:Disconnect();
+    end);
 end;
 
 return u1;
